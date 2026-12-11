@@ -1,4 +1,4 @@
-test_that("generalized entropy indices match the usual weighted estimator", {
+test_that("generalised entropy indices match the usual weighted estimator", {
   s <- simulated_samples()
   for (alpha in c(-1, 0, 0.5, 1, 2)) {
     fit <- iic_ge(s$y0, s$y1, s$w0, s$w1, alpha = alpha, bins = 100)

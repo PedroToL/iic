@@ -2,7 +2,7 @@
 % Please edit documentation in R/iic_gini.R
 \name{iic_gini}
 \alias{iic_gini}
-\title{Inequality incidence curves for the generalized Gini family}
+\title{Inequality incidence curves for the generalised Gini family}
 \usage{
 iic_gini(
   y0,
@@ -67,11 +67,11 @@ change in the index, which should be zero up to rounding.}
 }
 }
 \description{
-Assigns the change in a generalized Gini index between a base and an end
+Assigns the change in a generalised Gini index between a base and an end
 distribution to the ranks of the income distribution.
 }
 \details{
-The generalized Gini index is
+The generalised Gini index is
 \deqn{G(\nu) = \int_0^1 a_\nu(p)\, q(p)\, dp, \qquad
       a_\nu(p) = 1 - \nu (1 - p)^{\nu - 1}, \qquad \nu > 1,}
 where \eqn{q(p)} is income at rank \eqn{p} relative to the mean. The Gini
@@ -122,9 +122,6 @@ iic_gini(y0, y1, groups = segments, bins = 100)$groups
 
 }
 \references{
-Torres-López, P. (2026). Inequality Incidence Curves. Working paper,
-London School of Economics.
-
 Ferreira, F. H. G., Firpo, S. and Galvao, A. F. (2019). Actual and
 counterfactual growth incidence and delta Lorenz curves: Estimation and
 inference. \emph{Journal of Applied Econometrics}, 34(3), 385-402.
@@ -134,5 +131,5 @@ pro-poor income growth, and income mobility. \emph{Oxford Economic Papers},
 58(3), 531-548.
 }
 \seealso{
-\code{\link[=iic_ge]{iic_ge()}} for the generalized entropy family.
+\code{\link[=iic_ge]{iic_ge()}} for the generalised entropy family.
 }

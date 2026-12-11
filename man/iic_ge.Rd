@@ -2,7 +2,7 @@
 % Please edit documentation in R/iic_ge.R
 \name{iic_ge}
 \alias{iic_ge}
-\title{Inequality incidence curves for the generalized entropy family}
+\title{Inequality incidence curves for the generalised entropy family}
 \usage{
 iic_ge(
   y0,
@@ -50,11 +50,11 @@ samples together.}
 An object of class \code{iic}, as described in \code{\link[=iic_gini]{iic_gini()}}.
 }
 \description{
-Assigns the change in a generalized entropy index between a base and an end
+Assigns the change in a generalised entropy index between a base and an end
 distribution to the ranks of the income distribution.
 }
 \details{
-The generalized entropy index is
+The generalised entropy index is
 \deqn{GE(\alpha) = \int_0^1 \phi_\alpha(q(p))\, dp, \qquad
       \phi_\alpha(q) = \frac{q^\alpha - 1}{\alpha(\alpha - 1)},}
 where \eqn{q(p)} is income at rank \eqn{p} relative to the mean. The mean
@@ -64,8 +64,8 @@ values of \eqn{\alpha} make the index more sensitive to the top of the
 distribution. The incidence curve at reference rank \eqn{r} is
 \deqn{c_r(p) = \phi_\alpha(q_1(p)) - \phi_\alpha(q_0(p)) -
       \phi_\alpha'(q_0(r))\, \Delta q(p).}
-Unlike the generalized Gini, the contribution of a rank depends on the
-levels of its normalized income in the two years, not only on their
+Unlike the generalised Gini, the contribution of a rank depends on the
+levels of its normalised income in the two years, not only on their
 difference.
 
 Estimation follows \code{\link[=iic_gini]{iic_gini()}}. The quantile functions are the weighted
@@ -106,12 +106,9 @@ plot(theil, type = "cumulative")
 
 }
 \references{
-Torres-López, P. (2026). Inequality Incidence Curves. Working paper,
-London School of Economics.
-
 Shorrocks, A. F. (1980). The class of additively decomposable inequality
 measures. \emph{Econometrica}, 48(3), 613-625.
 }
 \seealso{
-\code{\link[=iic_gini]{iic_gini()}} for the generalized Gini family.
+\code{\link[=iic_gini]{iic_gini()}} for the generalised Gini family.
 }

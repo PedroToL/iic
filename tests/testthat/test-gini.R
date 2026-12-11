@@ -1,4 +1,4 @@
-test_that("the generalized Gini matches the usual weighted estimator", {
+test_that("the generalised Gini matches the usual weighted estimator", {
   s <- simulated_samples()
   for (nu in c(1.5, 2, 3, 5)) {
     fit <- iic_gini(s$y0, s$y1, s$w0, s$w1, nu = nu, bins = 100)

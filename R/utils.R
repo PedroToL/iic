@@ -49,7 +49,7 @@ quantile_at <- function(sample, p) {
 
 
 # Partition of [0, 1] formed by the cumulative weight shares of both samples
-# and any extra breakpoints, with normalized incomes q_t = Q_t / mu_t. On each
+# and any extra breakpoints, with normalised incomes q_t = Q_t / mu_t. On each
 # interval both quantile functions are constant, so the integral of Q_t over
 # the partition is the weighted mean.
 #' @noRd

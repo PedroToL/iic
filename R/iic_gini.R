@@ -1,9 +1,9 @@
-#' Inequality incidence curves for the generalized Gini family
+#' Inequality incidence curves for the generalised Gini family
 #'
-#' Assigns the change in a generalized Gini index between a base and an end
+#' Assigns the change in a generalised Gini index between a base and an end
 #' distribution to the ranks of the income distribution.
 #'
-#' The generalized Gini index is
+#' The generalised Gini index is
 #' \deqn{G(\nu) = \int_0^1 a_\nu(p)\, q(p)\, dp, \qquad
 #'       a_\nu(p) = 1 - \nu (1 - p)^{\nu - 1}, \qquad \nu > 1,}
 #' where \eqn{q(p)} is income at rank \eqn{p} relative to the mean. The Gini
@@ -75,9 +75,6 @@
 #' }
 #'
 #' @references
-#' Torres-López, P. (2026). Inequality Incidence Curves. Working paper,
-#' London School of Economics.
-#'
 #' Ferreira, F. H. G., Firpo, S. and Galvao, A. F. (2019). Actual and
 #' counterfactual growth incidence and delta Lorenz curves: Estimation and
 #' inference. *Journal of Applied Econometrics*, 34(3), 385-402.
@@ -86,7 +83,7 @@
 #' pro-poor income growth, and income mobility. *Oxford Economic Papers*,
 #' 58(3), 531-548.
 #'
-#' @seealso [iic_ge()] for the generalized entropy family.
+#' @seealso [iic_ge()] for the generalised entropy family.
 #'
 #' @examples
 #' set.seed(1)
@@ -166,7 +163,7 @@ iic_gini <- function(y0, y1, w0 = NULL, w1 = NULL, nu = 2,
     )
   }
 
-  index_name <- if (nu == 2) "Gini" else paste0("Generalized Gini (nu = ", nu, ")")
+  index_name <- if (nu == 2) "Gini" else paste0("Generalised Gini (nu = ", nu, ")")
 
   assemble_result(index_name, G0, G1, built, reference_rows, results,
                   settings = list(family = "gini", nu = nu, bins = bins))

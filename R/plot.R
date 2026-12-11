@@ -121,7 +121,7 @@ plot_curve <- function(x, reference, tail) {
 
   plot <- ggplot2::ggplot(data, ggplot2::aes(x = .data$rank,
                                              y = .data$contribution)) +
-    ggplot2::geom_hline(yintercept = 0, colour = "grey70")
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = "#222222")
 
   if (length(reference) == 1) {
     data$lowers <- pmin(data$contribution, 0)
@@ -162,7 +162,7 @@ plot_cumulative <- function(x, reference) {
 
   plot <- ggplot2::ggplot(data, ggplot2::aes(x = .data$rank,
                                              y = .data$cumulative)) +
-    ggplot2::geom_hline(yintercept = 0, colour = "grey70")
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = "#222222")
 
   if (length(reference) == 1) {
     plot <- plot + ggplot2::geom_line(colour = colour_line, linewidth = 0.8)
@@ -192,7 +192,7 @@ plot_groups <- function(x, reference) {
 
   plot <- ggplot2::ggplot(data, ggplot2::aes(x = .data$group,
                                              y = .data$contribution)) +
-    ggplot2::geom_hline(yintercept = 0, colour = "grey70")
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = "#222222")
 
   if (length(reference) == 1) {
     data$sign <- ifelse(data$contribution < 0, "Lowers the index",
@@ -226,7 +226,7 @@ plot_weights <- function(x, reference) {
 
   plot <- ggplot2::ggplot(data, ggplot2::aes(x = .data$rank,
                                              y = .data$weight)) +
-    ggplot2::geom_hline(yintercept = 0, colour = "grey70")
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = "#222222")
 
   if (length(reference) == 1) {
     plot <- plot +
@@ -258,7 +258,7 @@ plot_gic <- function(x) {
   mean_growth <- x$indices$mean_end / x$indices$mean_base - 1
 
   ggplot2::ggplot(data, ggplot2::aes(x = .data$rank, y = .data$gic)) +
-    ggplot2::geom_hline(yintercept = 0, colour = "grey70") +
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = "#222222") +
     ggplot2::geom_hline(yintercept = mean_growth, linetype = "dashed",
                         colour = colour_reference) +
     ggplot2::annotate("text", x = 0, y = mean_growth, label = "Mean growth",
@@ -278,7 +278,7 @@ plot_delta_lorenz <- function(x) {
 
   ggplot2::ggplot(data, ggplot2::aes(x = .data$rank,
                                      y = .data$delta_lorenz)) +
-    ggplot2::geom_hline(yintercept = 0, colour = "grey70") +
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = "#222222") +
     ggplot2::geom_line(colour = colour_line, linewidth = 0.8) +
     ggplot2::labs(x = "Rank", y = "Change in the share of lower ranks",
                   title = "Delta Lorenz curve") +
@@ -362,7 +362,7 @@ plot_comparison <- function(fits, type = c("curve", "cumulative"),
   }
 
   ggplot2::ggplot(data, ggplot2::aes(x = .data$rank, y = .data$value)) +
-    ggplot2::geom_hline(yintercept = 0, colour = "grey70") +
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = "#222222") +
     ggplot2::geom_line(colour = colour_line, linewidth = 0.8) +
     ggplot2::facet_wrap(ggplot2::vars(.data$index), scales = "free_y") +
     ggplot2::labs(x = "Rank", y = y_label,

@@ -1,9 +1,9 @@
-#' Inequality incidence curves for the generalized entropy family
+#' Inequality incidence curves for the generalised entropy family
 #'
-#' Assigns the change in a generalized entropy index between a base and an end
+#' Assigns the change in a generalised entropy index between a base and an end
 #' distribution to the ranks of the income distribution.
 #'
-#' The generalized entropy index is
+#' The generalised entropy index is
 #' \deqn{GE(\alpha) = \int_0^1 \phi_\alpha(q(p))\, dp, \qquad
 #'       \phi_\alpha(q) = \frac{q^\alpha - 1}{\alpha(\alpha - 1)},}
 #' where \eqn{q(p)} is income at rank \eqn{p} relative to the mean. The mean
@@ -13,8 +13,8 @@
 #' distribution. The incidence curve at reference rank \eqn{r} is
 #' \deqn{c_r(p) = \phi_\alpha(q_1(p)) - \phi_\alpha(q_0(p)) -
 #'       \phi_\alpha'(q_0(r))\, \Delta q(p).}
-#' Unlike the generalized Gini, the contribution of a rank depends on the
-#' levels of its normalized income in the two years, not only on their
+#' Unlike the generalised Gini, the contribution of a rank depends on the
+#' levels of its normalised income in the two years, not only on their
 #' difference.
 #'
 #' Estimation follows [iic_gini()]. The quantile functions are the weighted
@@ -45,13 +45,10 @@
 #' @return An object of class `iic`, as described in [iic_gini()].
 #'
 #' @references
-#' Torres-López, P. (2026). Inequality Incidence Curves. Working paper,
-#' London School of Economics.
-#'
 #' Shorrocks, A. F. (1980). The class of additively decomposable inequality
 #' measures. *Econometrica*, 48(3), 613-625.
 #'
-#' @seealso [iic_gini()] for the generalized Gini family.
+#' @seealso [iic_gini()] for the generalised Gini family.
 #'
 #' @examples
 #' set.seed(1)
@@ -110,7 +107,7 @@ iic_ge <- function(y0, y1, w0 = NULL, w1 = NULL, alpha = 0,
     }
     q^(alpha - 1) / (alpha - 1)
   }
-  # Normalized income at which the derivative takes the value v.
+  # Normalised income at which the derivative takes the value v.
   phi_prime_inverse <- function(v) {
     if (alpha == 1) {
       return(exp(v - 1))
@@ -118,13 +115,13 @@ iic_ge <- function(y0, y1, w0 = NULL, w1 = NULL, alpha = 0,
     ((alpha - 1) * v)^(1 / (alpha - 1))
   }
 
-  # Normalized base-year income at rank r, from the interval containing r.
+  # Normalised base-year income at rank r, from the interval containing r.
   q0_at <- function(r) {
     index <- findInterval(r, partition$upper, left.open = TRUE) + 1
     index <- pmin(pmax(index, 1), nrow(partition))
     partition$q0[index]
   }
-  # Base-year rank of normalized income q, as the share of ranks at or below.
+  # Base-year rank of normalised income q, as the share of ranks at or below.
   rank_of <- function(q) {
     sum(partition$width[partition$q0 <= q])
   }
@@ -173,7 +170,7 @@ iic_ge <- function(y0, y1, w0 = NULL, w1 = NULL, alpha = 0,
     )
   }
 
-  index_name <- paste0("Generalized entropy (alpha = ", alpha, ")")
+  index_name <- paste0("Generalised entropy (alpha = ", alpha, ")")
   if (alpha == 0) index_name <- "Mean log deviation"
   if (alpha == 1) index_name <- "Theil"
 

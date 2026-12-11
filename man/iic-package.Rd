@@ -9,12 +9,12 @@
 An inequality incidence curve assigns the change in a relative inequality
 index between two distributions to the ranks of the income distribution,
 with contributions that add up exactly to the change in the index. The
-package covers the generalized Gini family, through \code{\link[=iic_gini]{iic_gini()}}, and the
-generalized entropy family, through \code{\link[=iic_ge]{iic_ge()}}.
+package covers the generalised Gini family, through \code{\link[=iic_gini]{iic_gini()}}, and the
+generalised entropy family, through \code{\link[=iic_ge]{iic_ge()}}.
 }
 \details{
 For an index written as an integral over ranks of a function of rank and
-normalized income, the incidence curves are
+normalised income, the incidence curves are
 \deqn{c(p) = \phi(p, q_1(p)) - \phi(p, q_0(p)) + k \, \Delta q(p),}
 where \eqn{q_t(p)} is income at rank \eqn{p} relative to the mean in year
 \eqn{t} and \eqn{\Delta q(p) = q_1(p) - q_0(p)} is the change in the income
@@ -23,15 +23,17 @@ counterpart of each share change is recorded, and it is indexed by a
 reference rank \eqn{r}, at which the weight on the share change is zero.
 }
 \references{
-Torres-López, P. (2026). Inequality Incidence Curves. Working paper,
-London School of Economics.
-
 Ferreira, F. H. G., Firpo, S. and Galvao, A. F. (2019). Actual and
 counterfactual growth incidence and delta Lorenz curves: Estimation and
 inference. \emph{Journal of Applied Econometrics}, 34(3), 385-402.
 }
 \author{
-\strong{Maintainer}: Pedro Torres-L<c3><b3>pez \email{p.torres-lopez@lse.ac.uk}
+\strong{Maintainer}: Pedro Torres-López \email{p.torres-lopez@lse.ac.uk}
+
+Authors:
+\itemize{
+  \item Pedro Torres-López \email{p.torres-lopez@lse.ac.uk}
+}
 
 }
 \keyword{internal}
