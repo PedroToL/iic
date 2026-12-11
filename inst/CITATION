@@ -1,0 +1,7 @@
+bibentry(
+  bibtype = "Unpublished",
+  title   = "Inequality Incidence Curves",
+  author  = person("Pedro", "Torres-López"),
+  year    = "2026",
+  note    = "Working paper, London School of Economics"
+)
