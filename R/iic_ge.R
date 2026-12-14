@@ -17,9 +17,8 @@
 #' levels of its normalised income in the two years, not only on their
 #' difference.
 #'
-#' Estimation follows [iic_gini()]. The quantile functions are the weighted
-#' sample quantiles, and the contributions add up exactly to the change in the
-#' usual weighted sample index.
+#' Estimation follows [iic_gini()], with weighted sample quantiles
+#' (`method = "QR"`) or transformation models (`method = "TM"`).
 #'
 #' @section Reference ranks:
 #' `reference` accepts ranks between 0 and 1 and four rules, which can be
@@ -65,7 +64,9 @@
 #' @export
 iic_ge <- function(y0, y1, w0 = NULL, w1 = NULL, alpha = 0,
                    reference = "median", groups = NULL, bins = 1000,
-                   ranks = seq(0, 1, by = 0.001), return_steps = FALSE) {
+                   ranks = seq(0, 1, by = 0.001), method = "QR",
+                   order = 200, tm_control = list(),
+                   return_steps = FALSE) {
 
   if (!is.numeric(alpha) || length(alpha) != 1 || !is.finite(alpha)) {
     stop("alpha must be a single finite number.", call. = FALSE)
@@ -73,8 +74,10 @@ iic_ge <- function(y0, y1, w0 = NULL, w1 = NULL, alpha = 0,
   groups <- check_arguments(groups, bins, ranks)
   labels <- reference_labels(reference)
 
-  sample0 <- prepare_sample(y0, w0, "y0")
-  sample1 <- prepare_sample(y1, w1, "y1")
+  method <- check_method(method)
+  estimated <- estimate_samples(y0, y1, w0, w1, method, order, tm_control)
+  sample0 <- estimated$sample0
+  sample1 <- estimated$sample1
 
   if (alpha <= 0 && (min(sample0$y) <= 0 || min(sample1$y) <= 0)) {
     stop("For alpha <= 0, all incomes must be strictly positive.",
@@ -175,5 +178,7 @@ iic_ge <- function(y0, y1, w0 = NULL, w1 = NULL, alpha = 0,
   if (alpha == 1) index_name <- "Theil"
 
   assemble_result(index_name, GE0, GE1, built, reference_rows, results,
-                  settings = list(family = "ge", alpha = alpha, bins = bins))
+                  settings = list(family = "ge", alpha = alpha, bins = bins,
+                                  method = method),
+                  tm = estimated$tm)
 }

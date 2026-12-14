@@ -38,11 +38,15 @@ Each contribution is the product of a weight set by the index, the rank's
 initial income share, and its growth relative to mean growth, so the ranks that
 grew fastest need not be the ranks at which an index changed most.
 
-Each year's quantile function is the weighted sample quantile, the solution of a
-weighted quantile regression on a constant (Ferreira, Firpo and Galvao, 2019).
-It is a step function of rank, so the contribution of any group of ranks is an
-exact finite sum, and the contributions add up exactly to the change in the
-usual weighted sample index.
+Each year's quantile function can be estimated in two ways. With
+`method = "QR"`, the default, it is the weighted sample quantile, the solution
+of a weighted quantile regression on a constant (Ferreira, Firpo and Galvao,
+2019). It is a step function of rank, so the contribution of any group of
+ranks is an exact finite sum, and the contributions add up exactly to the
+change in the weighted sample index. With `method = "TM"`, it is the quantile
+function of an unconditional transformation model fitted to each year by
+weighted maximum likelihood (Hothorn, Möst and Bühlmann, 2018), which is smooth
+and gives a continuous curve.
 
 ## Installation
 
@@ -193,6 +197,34 @@ because the indices are measured in different units. Larger values of `nu`
 give more weight to the bottom of the distribution, and larger values of `alpha`
 give more weight to the top.
 
+### 5. Smooth curves with transformation models
+
+```r
+tm <- iic_gini(y0, y1, method = "TM")
+
+rbind(QR = fit$indices[, c("base", "end", "change")],
+      TM = tm$indices[, c("base", "end", "change")])
+#>         base       end      change
+#> QR 0.4534267 0.4187426 -0.03468406
+#> TM 0.4531901 0.4184060 -0.03478410
+```
+
+`method = "TM"` fits each year the model $F(y) = \Phi\big(\eta(y)\big)$, with
+$\eta$ a monotone Bernstein polynomial in log income, using the
+[mlt](https://cran.r-project.org/package=mlt) package, which must be
+installed along with basefun and variables. The polynomial's `order`, 200 by
+default, acts as a smoothing parameter. The fitted quantile functions are
+evaluated at 20,000 equally spaced ranks and passed through the same
+computations as the sample quantiles, so every output, plot and argument works
+in the same way. The contributions add up to the change in the index of the
+fitted distributions, which here differs from the sample change by 0.3%.
+
+`tm_control` sets the grids used to invert the fitted distribution functions
+and the optimiser's settings, and `fit$tm` holds the two fitted models and
+their convergence codes. mlt may warn that the optimiser did not converge when
+it stops at the optimum without confirming it at the default tolerance.
+Comparing the log-likelihood across tolerances shows whether this matters.
+
 ### Survey weights
 
 Pass `w0` and `w1` to weight the two samples. The weights enter the weighted
@@ -208,7 +240,8 @@ curve on the `bins` intervals (`curve`), the cumulative curve and the delta
 Lorenz curve at the ranks in `ranks` (`cumulative`), the group contributions
 (`groups`), and the check that the contributions add up (`check`).
 `return_steps = TRUE` also returns the curve on every interval of the step
-functions.
+functions, and with `method = "TM"` the list also holds the fitted models
+(`tm`).
 
 See `?iic_gini`, `?iic_ge`, `?plot.iic` and `?plot_comparison` for full argument
 documentation.

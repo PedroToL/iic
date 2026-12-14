@@ -14,6 +14,9 @@ iic_ge(
   groups = NULL,
   bins = 1000,
   ranks = seq(0, 1, by = 0.001),
+  method = "QR",
+  order = 200,
+  tm_control = list(),
   return_steps = FALSE
 )
 }
@@ -42,6 +45,20 @@ fewer with smaller samples.}
 \item{ranks}{Ranks at which the cumulative curve and the delta Lorenz curve
 are reported.}
 
+\item{method}{\code{"QR"} for weighted sample quantiles or \code{"TM"} for a
+transformation model. See the section on estimators.}
+
+\item{order}{Order of the Bernstein polynomial when \code{method = "TM"}, which
+acts as a smoothing parameter. Ignored for \code{"QR"}.}
+
+\item{tm_control}{A list of settings for \code{method = "TM"}: \code{n_incomes},
+the number of incomes, equally spaced in logs, at which the fitted
+distribution function is evaluated and inverted (default 50000);
+\code{n_ranks}, the number of equally spaced ranks at which the fitted
+quantile function is computed (default 20000); and the optimiser settings
+\code{algorithm} (default \code{"NLOPT_LD_SLSQP"}), \code{ftol_rel} (default \code{1e-11})
+and \code{maxeval} (default 1500).}
+
 \item{return_steps}{If \code{TRUE}, also returns the curve on every interval of
 the partition, which has about as many rows per reference as the two
 samples together.}
@@ -68,9 +85,8 @@ Unlike the generalised Gini, the contribution of a rank depends on the
 levels of its normalised income in the two years, not only on their
 difference.
 
-Estimation follows \code{\link[=iic_gini]{iic_gini()}}. The quantile functions are the weighted
-sample quantiles, and the contributions add up exactly to the change in the
-usual weighted sample index.
+Estimation follows \code{\link[=iic_gini]{iic_gini()}}, with weighted sample quantiles
+(\code{method = "QR"}) or transformation models (\code{method = "TM"}).
 }
 \section{Reference ranks}{
 

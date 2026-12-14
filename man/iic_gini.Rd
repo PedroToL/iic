@@ -14,6 +14,9 @@ iic_gini(
   groups = NULL,
   bins = 1000,
   ranks = seq(0, 1, by = 0.001),
+  method = "QR",
+  order = 200,
+  tm_control = list(),
   return_steps = FALSE
 )
 }
@@ -41,6 +44,20 @@ fewer with smaller samples.}
 \item{ranks}{Ranks at which the cumulative curve and the delta Lorenz curve
 are reported.}
 
+\item{method}{\code{"QR"} for weighted sample quantiles or \code{"TM"} for a
+transformation model. See the section on estimators.}
+
+\item{order}{Order of the Bernstein polynomial when \code{method = "TM"}, which
+acts as a smoothing parameter. Ignored for \code{"QR"}.}
+
+\item{tm_control}{A list of settings for \code{method = "TM"}: \code{n_incomes},
+the number of incomes, equally spaced in logs, at which the fitted
+distribution function is evaluated and inverted (default 50000);
+\code{n_ranks}, the number of equally spaced ranks at which the fitted
+quantile function is computed (default 20000); and the optimiser settings
+\code{algorithm} (default \code{"NLOPT_LD_SLSQP"}), \code{ftol_rel} (default \code{1e-11})
+and \code{maxeval} (default 1500).}
+
 \item{return_steps}{If \code{TRUE}, also returns the curve on every interval of
 the partition, which has about as many rows per reference as the two
 samples together.}
@@ -64,6 +81,9 @@ income share and its contribution.}
 \item{check}{For each reference, the sum of all contributions minus the
 change in the index, which should be zero up to rounding.}
 \item{settings}{The arguments used.}
+\item{tm}{For \code{method = "TM"}, the order, the two fitted models, their
+convergence codes (0 when the optimiser converged), and the settings;
+\code{NULL} for \code{"QR"}.}
 }
 }
 \description{
@@ -81,15 +101,29 @@ rank \eqn{r} is
 \deqn{c_r(p) = [a_\nu(p) - a_\nu(r)]\, \Delta q(p),}
 so each rank's contribution is its change in income share times a weight
 that is zero at the reference rank.
+}
+\section{Estimators}{
 
-Each year's quantile function is the weighted sample quantile, the solution
-of a weighted quantile regression on a constant. It is a step function of
+\code{method} chooses how each year's quantile function is estimated.
+\itemize{
+\item \code{"QR"} (the default) uses the weighted sample quantile, the solution of a
+weighted quantile regression on a constant. It is a step function of
 rank, so on the intervals formed by the cumulative weight shares of both
 samples both quantile functions are constant. Every contribution is an
-exact finite sum over these intervals, using the closed-form integral of
-the weight, and the contributions add up exactly to the change in the usual
-weighted sample index.
+exact finite sum over these intervals, and the contributions add up
+exactly to the change in the weighted sample index. No smoothing
+parameter is needed, but the curve is not continuous.
+\item \code{"TM"} fits each year an unconditional transformation model,
+\eqn{F(y) = \Phi(\eta(y))}, with \eqn{\eta} a monotone Bernstein
+polynomial of degree \code{order} in log income, by weighted maximum
+likelihood with the mlt package. The fitted quantile functions are
+smooth, and the curve is computed from them at \code{tm_control$n_ranks}
+equally spaced ranks, so its contributions add up to the change in the
+index of the fitted distributions. It needs strictly positive incomes and
+the packages mlt, basefun and variables.
 }
+}
+
 \section{Reference ranks}{
 
 \code{reference} accepts ranks between 0 and 1 and four rules, which can be
@@ -114,6 +148,14 @@ y1 <- rlnorm(2000, 0.1, 0.78)
 fit <- iic_gini(y0, y1, reference = c("median", "proportional"), bins = 100)
 fit
 plot(fit, reference = "median")
+
+\donttest{
+# The same curve from transformation models, if mlt is installed
+if (requireNamespace("mlt", quietly = TRUE)) {
+  smooth <- iic_gini(y0, y1, method = "TM", order = 50, bins = 100)
+  smooth$indices
+}
+}
 
 # Contributions of the bottom 40\%, the middle 50\% and the top 10\%
 segments <- list("Bottom 40" = c(0, 0.4), "Middle 50" = c(0.4, 0.9),

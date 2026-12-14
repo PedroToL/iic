@@ -27,7 +27,12 @@ print.iic <- function(x, digits = 4, ...) {
 
   index <- x$indices
 
-  cat("Inequality incidence curve:", index$index, "\n\n")
+  cat("Inequality incidence curve:", index$index, "\n")
+  if (identical(x$settings$method, "TM")) {
+    cat("Estimator: transformation model of order", x$tm$order, "\n\n")
+  } else {
+    cat("Estimator: weighted sample quantiles\n\n")
+  }
   cat("Base:  ", format(index$base, digits = digits), "\n")
   cat("End:   ", format(index$end, digits = digits), "\n")
   cat("Change:", format(index$change, digits = digits), "\n\n")

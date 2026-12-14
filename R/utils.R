@@ -33,7 +33,7 @@ prepare_sample <- function(y, w, name) {
   F <- cumsum(w) / sum(w)
   F[length(F)] <- 1
 
-  list(y = y, F = F)
+  list(y = y, w = w, F = F)
 }
 
 
@@ -232,7 +232,7 @@ summarise_reference <- function(partition, label, contribution, weight,
 # Stacks the outputs of all references into the object returned to the user.
 #' @noRd
 assemble_result <- function(index_name, I0, I1, built, reference_rows,
-                            results, settings) {
+                            results, settings, tm = NULL) {
   cumulative <- list()
   curve <- list()
   groups <- list()
@@ -269,7 +269,8 @@ assemble_result <- function(index_name, I0, I1, built, reference_rows,
     groups = stack(groups),
     steps = stack(steps),
     check = check,
-    settings = settings
+    settings = settings,
+    tm = tm
   )
   class(result) <- "iic"
   result

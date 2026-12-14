@@ -14,13 +14,23 @@
 #' so each rank's contribution is its change in income share times a weight
 #' that is zero at the reference rank.
 #'
-#' Each year's quantile function is the weighted sample quantile, the solution
-#' of a weighted quantile regression on a constant. It is a step function of
-#' rank, so on the intervals formed by the cumulative weight shares of both
-#' samples both quantile functions are constant. Every contribution is an
-#' exact finite sum over these intervals, using the closed-form integral of
-#' the weight, and the contributions add up exactly to the change in the usual
-#' weighted sample index.
+#' @section Estimators:
+#' `method` chooses how each year's quantile function is estimated.
+#' * `"QR"` (the default) uses the weighted sample quantile, the solution of a
+#'   weighted quantile regression on a constant. It is a step function of
+#'   rank, so on the intervals formed by the cumulative weight shares of both
+#'   samples both quantile functions are constant. Every contribution is an
+#'   exact finite sum over these intervals, and the contributions add up
+#'   exactly to the change in the weighted sample index. No smoothing
+#'   parameter is needed, but the curve is not continuous.
+#' * `"TM"` fits each year an unconditional transformation model,
+#'   \eqn{F(y) = \Phi(\eta(y))}, with \eqn{\eta} a monotone Bernstein
+#'   polynomial of degree `order` in log income, by weighted maximum
+#'   likelihood with the mlt package. The fitted quantile functions are
+#'   smooth, and the curve is computed from them at `tm_control$n_ranks`
+#'   equally spaced ranks, so its contributions add up to the change in the
+#'   index of the fitted distributions. It needs strictly positive incomes and
+#'   the packages mlt, basefun and variables.
 #'
 #' @section Reference ranks:
 #' `reference` accepts ranks between 0 and 1 and four rules, which can be
@@ -50,6 +60,17 @@
 #'   fewer with smaller samples.
 #' @param ranks Ranks at which the cumulative curve and the delta Lorenz curve
 #'   are reported.
+#' @param method `"QR"` for weighted sample quantiles or `"TM"` for a
+#'   transformation model. See the section on estimators.
+#' @param order Order of the Bernstein polynomial when `method = "TM"`, which
+#'   acts as a smoothing parameter. Ignored for `"QR"`.
+#' @param tm_control A list of settings for `method = "TM"`: `n_incomes`,
+#'   the number of incomes, equally spaced in logs, at which the fitted
+#'   distribution function is evaluated and inverted (default 50000);
+#'   `n_ranks`, the number of equally spaced ranks at which the fitted
+#'   quantile function is computed (default 20000); and the optimiser settings
+#'   `algorithm` (default `"NLOPT_LD_SLSQP"`), `ftol_rel` (default `1e-11`)
+#'   and `maxeval` (default 1500).
 #' @param return_steps If `TRUE`, also returns the curve on every interval of
 #'   the partition, which has about as many rows per reference as the two
 #'   samples together.
@@ -72,6 +93,9 @@
 #'   \item{check}{For each reference, the sum of all contributions minus the
 #'     change in the index, which should be zero up to rounding.}
 #'   \item{settings}{The arguments used.}
+#'   \item{tm}{For `method = "TM"`, the order, the two fitted models, their
+#'     convergence codes (0 when the optimiser converged), and the settings;
+#'     `NULL` for `"QR"`.}
 #' }
 #'
 #' @references
@@ -94,6 +118,14 @@
 #' fit
 #' plot(fit, reference = "median")
 #'
+#' \donttest{
+#' # The same curve from transformation models, if mlt is installed
+#' if (requireNamespace("mlt", quietly = TRUE)) {
+#'   smooth <- iic_gini(y0, y1, method = "TM", order = 50, bins = 100)
+#'   smooth$indices
+#' }
+#' }
+#'
 #' # Contributions of the bottom 40%, the middle 50% and the top 10%
 #' segments <- list("Bottom 40" = c(0, 0.4), "Middle 50" = c(0.4, 0.9),
 #'                  "Top 10" = c(0.9, 1))
@@ -102,7 +134,9 @@
 #' @export
 iic_gini <- function(y0, y1, w0 = NULL, w1 = NULL, nu = 2,
                      reference = "median", groups = NULL, bins = 1000,
-                     ranks = seq(0, 1, by = 0.001), return_steps = FALSE) {
+                     ranks = seq(0, 1, by = 0.001), method = "QR",
+                     order = 200, tm_control = list(),
+                     return_steps = FALSE) {
 
   if (!is.numeric(nu) || length(nu) != 1 || nu <= 1) {
     stop("nu must be a single number greater than 1.", call. = FALSE)
@@ -110,8 +144,10 @@ iic_gini <- function(y0, y1, w0 = NULL, w1 = NULL, nu = 2,
   groups <- check_arguments(groups, bins, ranks)
   labels <- reference_labels(reference)
 
-  sample0 <- prepare_sample(y0, w0, "y0")
-  sample1 <- prepare_sample(y1, w1, "y1")
+  method <- check_method(method)
+  estimated <- estimate_samples(y0, y1, w0, w1, method, order, tm_control)
+  sample0 <- estimated$sample0
+  sample1 <- estimated$sample1
   extra_breaks <- c(unlist(groups), seq(0, 1, length.out = bins + 1), ranks)
   built <- build_partition(sample0, sample1, extra_breaks)
   partition <- built$partition
@@ -166,5 +202,7 @@ iic_gini <- function(y0, y1, w0 = NULL, w1 = NULL, nu = 2,
   index_name <- if (nu == 2) "Gini" else paste0("Generalised Gini (nu = ", nu, ")")
 
   assemble_result(index_name, G0, G1, built, reference_rows, results,
-                  settings = list(family = "gini", nu = nu, bins = bins))
+                  settings = list(family = "gini", nu = nu, bins = bins,
+                                  method = method),
+                  tm = estimated$tm)
 }
