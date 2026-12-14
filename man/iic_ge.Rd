@@ -6,7 +6,7 @@
 \usage{
 iic_ge(
   y0,
-  y1,
+  y1 = NULL,
   w0 = NULL,
   w1 = NULL,
   alpha = 0,
@@ -21,7 +21,10 @@ iic_ge(
 )
 }
 \arguments{
-\item{y0, y1}{Numeric vectors of incomes in the base and end year.}
+\item{y0, y1}{Numeric vectors of incomes in the base and end year. In place
+of the data, \code{y0} can be an estimate from \code{\link[=iic_estimate]{iic_estimate()}}, in which case
+\code{y1}, \code{w0}, \code{w1}, \code{method}, \code{order} and \code{tm_control} are ignored and the
+estimate is reused without refitting.}
 
 \item{w0, w1}{Numeric vectors of sampling weights, or \code{NULL} for equal
 weights. Observations with missing values or zero weight are dropped.}

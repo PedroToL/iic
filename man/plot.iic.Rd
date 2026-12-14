@@ -8,6 +8,7 @@
   x,
   type = c("curve", "cumulative", "groups", "weights", "gic", "delta_lorenz"),
   reference = NULL,
+  compare = NULL,
   tail = 0.01,
   ...
 )
@@ -20,6 +21,11 @@
 
 \item{reference}{References to draw, by label. All by default. The
 \code{"gic"} and \code{"delta_lorenz"} views do not depend on the reference.}
+
+\item{compare}{Another fit of the same index on the same data, typically
+with the other estimator, drawn in the same panel for comparison. The
+two fits are labelled by their estimator, and only one reference is
+drawn, the first of \code{reference}.}
 
 \item{tail}{Share of the top ranks left out when setting the vertical
 scale of the \code{"curve"} view. The curve is still drawn there and leaves
@@ -64,6 +70,14 @@ fit <- iic_gini(y0, y1, reference = c("median", "proportional"), bins = 100)
 plot(fit, reference = "median")
 plot(fit, type = "cumulative")
 plot(fit, type = "groups")
+
+\donttest{
+# Both estimators in the same panel, if mlt is installed
+if (requireNamespace("mlt", quietly = TRUE)) {
+  smooth <- iic_gini(y0, y1, method = "TM", order = 50, bins = 100)
+  plot(fit, reference = "median", compare = smooth)
+}
+}
 
 }
 \seealso{

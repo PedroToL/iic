@@ -57,6 +57,10 @@ curve_limits <- function(rank, value, tail) {
 #'   `"groups"`, `"weights"`, `"gic"` or `"delta_lorenz"`.
 #' @param reference References to draw, by label. All by default. The
 #'   `"gic"` and `"delta_lorenz"` views do not depend on the reference.
+#' @param compare Another fit of the same index on the same data, typically
+#'   with the other estimator, drawn in the same panel for comparison. The
+#'   two fits are labelled by their estimator, and only one reference is
+#'   drawn, the first of `reference`.
 #' @param tail Share of the top ranks left out when setting the vertical
 #'   scale of the `"curve"` view. The curve is still drawn there and leaves
 #'   the panel where it goes beyond the scale. Use `tail = 0` to show the
@@ -77,10 +81,18 @@ curve_limits <- function(rank, value, tail) {
 #' plot(fit, type = "cumulative")
 #' plot(fit, type = "groups")
 #'
+#' \donttest{
+#' # Both estimators in the same panel, if mlt is installed
+#' if (requireNamespace("mlt", quietly = TRUE)) {
+#'   smooth <- iic_gini(y0, y1, method = "TM", order = 50, bins = 100)
+#'   plot(fit, reference = "median", compare = smooth)
+#' }
+#' }
+#'
 #' @export
 plot.iic <- function(x, type = c("curve", "cumulative", "groups", "weights",
                                  "gic", "delta_lorenz"),
-                     reference = NULL, tail = 0.01, ...) {
+                     reference = NULL, compare = NULL, tail = 0.01, ...) {
   type <- match.arg(type)
 
   if (is.null(reference)) {
@@ -91,6 +103,19 @@ plot.iic <- function(x, type = c("curve", "cumulative", "groups", "weights",
   if (length(missing_reference) > 0) {
     stop("Reference not in the fit: ",
          paste(missing_reference, collapse = ", "), call. = FALSE)
+  }
+
+  if (!is.null(compare)) {
+    if (!inherits(compare, "iic")) {
+      stop("compare must be a fit from iic_gini() or iic_ge().", call. = FALSE)
+    }
+    if (compare$indices$index != x$indices$index) {
+      stop("compare must be a fit of the same index.", call. = FALSE)
+    }
+    if (!reference[1] %in% compare$references$reference) {
+      stop("Reference ", reference[1], " is not in compare.", call. = FALSE)
+    }
+    return(plot_estimators(list(x, compare), type, reference[1], tail))
   }
 
   if (type == "curve") {
@@ -368,4 +393,108 @@ plot_comparison <- function(fits, type = c("curve", "cumulative"),
     ggplot2::labs(x = "Rank", y = y_label,
                   title = paste("Reference:", reference)) +
     theme_iic()
+}
+
+
+# Label of the estimator behind a fit.
+estimator_label <- function(fit) {
+  if (identical(fit$settings$method, "TM")) {
+    return(paste0("Semiparametric (TM, order ", fit$tm$order, ")"))
+  }
+  "Nonparametric (QR)"
+}
+
+
+# Two or more fits of the same index in one panel, one colour per estimator,
+# for any of the six views.
+plot_estimators <- function(fits, type, reference, tail) {
+  colours <- c(colour_line, colour_raises, colour_lowers, "#5A9E6F")
+  labels <- c()
+  rows <- list()
+
+  for (i in seq_along(fits)) {
+    fit <- fits[[i]]
+    label <- estimator_label(fit)
+    labels <- c(labels, label)
+
+    if (type %in% c("curve", "weights", "gic")) {
+      data <- fit$curve[fit$curve$reference == reference, ]
+      value <- switch(type, curve = data$contribution, weights = data$weight,
+                      gic = data$gic)
+      rows[[i]] <- data.frame(estimator = label, x = data$rank, value = value)
+    }
+    if (type %in% c("cumulative", "delta_lorenz")) {
+      data <- fit$cumulative[fit$cumulative$reference == reference, ]
+      value <- if (type == "cumulative") data$cumulative else data$delta_lorenz
+      rows[[i]] <- data.frame(estimator = label, x = data$rank, value = value)
+    }
+    if (type == "groups") {
+      data <- fit$groups[fit$groups$reference == reference, ]
+      rows[[i]] <- data.frame(estimator = label, x = data$group,
+                              value = data$contribution)
+    }
+  }
+
+  data <- do.call(rbind, rows)
+  data$estimator <- factor(data$estimator, levels = labels)
+  palette <- colours[seq_along(labels)]
+  names(palette) <- labels
+
+  y_label <- switch(type,
+                    curve = "Contribution per unit of rank",
+                    cumulative = "Cumulative contribution",
+                    groups = "Contribution",
+                    weights = "Weight on the share change",
+                    gic = "Growth rate",
+                    delta_lorenz = "Change in the share of lower ranks")
+  title <- if (type == "gic") "Growth incidence curve" else
+    if (type == "delta_lorenz") "Delta Lorenz curve" else fits[[1]]$indices$index
+
+  if (type == "groups") {
+    data$x <- factor(data$x, levels = unique(fits[[1]]$groups$group))
+    plot <- ggplot2::ggplot(data, ggplot2::aes(x = .data$x, y = .data$value,
+                                               fill = .data$estimator)) +
+      ggplot2::geom_hline(yintercept = 0, linetype = "dashed",
+                          colour = "#222222") +
+      ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.8),
+                        width = 0.75) +
+      ggplot2::scale_fill_manual(values = palette, name = NULL) +
+      ggplot2::labs(x = NULL, y = y_label, title = title) +
+      theme_iic()
+    return(plot)
+  }
+
+  plot <- ggplot2::ggplot(data, ggplot2::aes(x = .data$x, y = .data$value,
+                                             colour = .data$estimator)) +
+    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = "#222222")
+
+  if (type %in% c("curve", "weights")) {
+    rank <- fits[[1]]$references$rank[fits[[1]]$references$reference == reference]
+    plot <- plot + ggplot2::geom_vline(xintercept = rank, linetype = "dashed",
+                                       colour = colour_reference)
+  }
+
+  # Semiparametric fits as solid lines, then the nonparametric fit as a black
+  # dotted line on top, so both stay visible where they coincide.
+  nonparametric <- data$estimator == "Nonparametric (QR)"
+  linetypes <- rep("solid", length(labels))
+  names(linetypes) <- labels
+  linetypes[names(linetypes) == "Nonparametric (QR)"] <- "dotted"
+
+  plot <- plot +
+    ggplot2::geom_line(data = data[!nonparametric, ],
+                       ggplot2::aes(linetype = .data$estimator), linewidth = 0.9) +
+    ggplot2::geom_line(data = data[nonparametric, ],
+                       ggplot2::aes(linetype = .data$estimator), linewidth = 0.8) +
+    ggplot2::scale_colour_manual(values = palette, name = NULL) +
+    ggplot2::scale_linetype_manual(values = linetypes, name = NULL) +
+    ggplot2::labs(x = "Rank", y = y_label, title = title) +
+    theme_iic() +
+    ggplot2::theme(legend.key.width = grid::unit(2, "lines"))
+
+  if (type == "curve") {
+    plot <- plot + ggplot2::coord_cartesian(
+      ylim = curve_limits(data$x, data$value, tail))
+  }
+  plot
 }

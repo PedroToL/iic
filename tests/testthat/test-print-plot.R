@@ -44,3 +44,23 @@ test_that("the comparison plot builds and checks its inputs", {
   expect_error(plot_comparison(fits, reference = "top"), "not in element")
   expect_error(plot_comparison(list(1, 2)), "not a fit")
 })
+
+test_that("two estimators can share a panel in every view", {
+  skip_if_not_installed("mlt")
+  s <- simulated_samples()
+  qr <- iic_gini(s$y0, s$y1, s$w0, s$w1, bins = 50,
+                 reference = c("median", "top"))
+  tm <- suppressWarnings(
+    iic_gini(s$y0, s$y1, s$w0, s$w1, bins = 50, method = "TM", order = 30,
+             reference = c("median", "top"),
+             tm_control = list(n_ranks = 4000, n_incomes = 8000)))
+  types <- c("curve", "cumulative", "groups", "weights", "gic", "delta_lorenz")
+  for (type in types) {
+    plot <- plot(qr, type = type, reference = "top", compare = tm)
+    expect_s3_class(plot, "ggplot")
+    expect_silent(ggplot2::ggplot_build(plot))
+  }
+  theil <- iic_ge(s$y0, s$y1, alpha = 1, bins = 50)
+  expect_error(plot(qr, compare = theil), "same index")
+  expect_error(plot(qr, compare = 1), "must be a fit")
+})

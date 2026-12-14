@@ -62,7 +62,7 @@
 #' plot(theil, type = "cumulative")
 #'
 #' @export
-iic_ge <- function(y0, y1, w0 = NULL, w1 = NULL, alpha = 0,
+iic_ge <- function(y0, y1 = NULL, w0 = NULL, w1 = NULL, alpha = 0,
                    reference = "median", groups = NULL, bins = 1000,
                    ranks = seq(0, 1, by = 0.001), method = "QR",
                    order = 200, tm_control = list(),
@@ -74,8 +74,8 @@ iic_ge <- function(y0, y1, w0 = NULL, w1 = NULL, alpha = 0,
   groups <- check_arguments(groups, bins, ranks)
   labels <- reference_labels(reference)
 
-  method <- check_method(method)
-  estimated <- estimate_samples(y0, y1, w0, w1, method, order, tm_control)
+  estimated <- get_estimate(y0, y1, w0, w1, method, order, tm_control)
+  method <- estimated$method
   sample0 <- estimated$sample0
   sample1 <- estimated$sample1
 

@@ -2,6 +2,8 @@
 
 S3method(plot,iic)
 S3method(print,iic)
+S3method(print,iic_estimate)
+export(iic_estimate)
 export(iic_ge)
 export(iic_gini)
 export(plot_comparison)

@@ -32,3 +32,34 @@ test_that("method and its settings are checked", {
   expect_error(iic_gini(y, y, method = "TM", tm_control = list(grid = 5)),
                "Unknown entries")
 })
+
+test_that("an estimate is fitted once and reused across indices", {
+  skip_if_not_installed("mlt")
+  s <- simulated_samples()
+  estimate <- suppressWarnings(
+    iic_estimate(s$y0, s$y1, s$w0, s$w1, method = "TM", order = 30,
+                 tm_control = list(n_ranks = 4000, n_incomes = 8000)))
+  expect_s3_class(estimate, "iic_estimate")
+  expect_output(print(estimate), "order 30")
+
+  started <- Sys.time()
+  gini <- iic_gini(estimate, bins = 100)
+  theil <- iic_ge(estimate, alpha = 1, bins = 100)
+  expect_lt(as.numeric(difftime(Sys.time(), started, units = "secs")), 5)
+
+  direct <- suppressWarnings(
+    iic_gini(s$y0, s$y1, s$w0, s$w1, bins = 100, method = "TM", order = 30,
+             tm_control = list(n_ranks = 4000, n_incomes = 8000)))
+  expect_equal(gini$indices, direct$indices)
+  expect_equal(theil$settings$method, "TM")
+  expect_equal(theil$tm$order, 30)
+})
+
+test_that("a QR estimate gives the same curves as the data", {
+  s <- simulated_samples()
+  estimate <- iic_estimate(s$y0, s$y1, s$w0, s$w1)
+  expect_output(print(estimate), "weighted sample quantiles")
+  expect_equal(iic_gini(estimate, nu = 3, bins = 100)$indices,
+               iic_gini(s$y0, s$y1, s$w0, s$w1, nu = 3, bins = 100)$indices)
+  expect_error(iic_gini(s$y0), "Give both")
+})

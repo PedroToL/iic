@@ -6,7 +6,7 @@
 \usage{
 iic_gini(
   y0,
-  y1,
+  y1 = NULL,
   w0 = NULL,
   w1 = NULL,
   nu = 2,
@@ -21,7 +21,10 @@ iic_gini(
 )
 }
 \arguments{
-\item{y0, y1}{Numeric vectors of incomes in the base and end year.}
+\item{y0, y1}{Numeric vectors of incomes in the base and end year. In place
+of the data, \code{y0} can be an estimate from \code{\link[=iic_estimate]{iic_estimate()}}, in which case
+\code{y1}, \code{w0}, \code{w1}, \code{method}, \code{order} and \code{tm_control} are ignored and the
+estimate is reused without refitting.}
 
 \item{w0, w1}{Numeric vectors of sampling weights, or \code{NULL} for equal
 weights. Observations with missing values or zero weight are dropped.}
@@ -82,8 +85,8 @@ income share and its contribution.}
 change in the index, which should be zero up to rounding.}
 \item{settings}{The arguments used.}
 \item{tm}{For \code{method = "TM"}, the order, the two fitted models, their
-convergence codes (0 when the optimiser converged), and the settings;
-\code{NULL} for \code{"QR"}.}
+fitted quantiles, their convergence codes (0 when the optimiser
+converged), and the settings; \code{NULL} for \code{"QR"}.}
 }
 }
 \description{

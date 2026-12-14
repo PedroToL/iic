@@ -44,7 +44,10 @@
 #'   \eqn{r = (1 + G_0)/2}.
 #' * `"top"`: the counterpart is taken from the richest rank, \eqn{r = 1}.
 #'
-#' @param y0,y1 Numeric vectors of incomes in the base and end year.
+#' @param y0,y1 Numeric vectors of incomes in the base and end year. In place
+#'   of the data, `y0` can be an estimate from [iic_estimate()], in which case
+#'   `y1`, `w0`, `w1`, `method`, `order` and `tm_control` are ignored and the
+#'   estimate is reused without refitting.
 #' @param w0,w1 Numeric vectors of sampling weights, or `NULL` for equal
 #'   weights. Observations with missing values or zero weight are dropped.
 #' @param nu Inequality aversion parameter, greater than 1. The Gini
@@ -94,8 +97,8 @@
 #'     change in the index, which should be zero up to rounding.}
 #'   \item{settings}{The arguments used.}
 #'   \item{tm}{For `method = "TM"`, the order, the two fitted models, their
-#'     convergence codes (0 when the optimiser converged), and the settings;
-#'     `NULL` for `"QR"`.}
+#'     fitted quantiles, their convergence codes (0 when the optimiser
+#'     converged), and the settings; `NULL` for `"QR"`.}
 #' }
 #'
 #' @references
@@ -132,7 +135,7 @@
 #' iic_gini(y0, y1, groups = segments, bins = 100)$groups
 #'
 #' @export
-iic_gini <- function(y0, y1, w0 = NULL, w1 = NULL, nu = 2,
+iic_gini <- function(y0, y1 = NULL, w0 = NULL, w1 = NULL, nu = 2,
                      reference = "median", groups = NULL, bins = 1000,
                      ranks = seq(0, 1, by = 0.001), method = "QR",
                      order = 200, tm_control = list(),
@@ -144,8 +147,8 @@ iic_gini <- function(y0, y1, w0 = NULL, w1 = NULL, nu = 2,
   groups <- check_arguments(groups, bins, ranks)
   labels <- reference_labels(reference)
 
-  method <- check_method(method)
-  estimated <- estimate_samples(y0, y1, w0, w1, method, order, tm_control)
+  estimated <- get_estimate(y0, y1, w0, w1, method, order, tm_control)
+  method <- estimated$method
   sample0 <- estimated$sample0
   sample1 <- estimated$sample1
   extra_breaks <- c(unlist(groups), seq(0, 1, length.out = bins + 1), ranks)
